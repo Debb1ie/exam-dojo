@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ExamDojo — Cloud & IT Certification Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #F7F5F0; --surface: #FFFFFF; --surface2: #F0EDE6;
+  --border: #E2DDD6; --border2: #C8C2B8;
+  --text: #1A1714; --text2: #5C5750; --text3: #9B968F;
+  --accent: #E8440A; --accent-bg: #FFF0EB;
+  --blue: #1B4FD8; --blue-bg: #EEF2FF;
+  --green: #166534; --green-bg: #DCFCE7;
+  --yellow: #92400E; --yellow-bg: #FEF3C7;
+  --purple: #5B21B6; --purple-bg: #F3E8FF;
+  --shadow: 0 2px 8px rgba(0,0,0,0.07), 0 8px 24px rgba(0,0,0,0.06);
+  --radius: 10px; --radius-lg: 16px;
+}
+body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+
+/* ── NAV ── */
+nav {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  position: sticky; top: 0; z-index: 300;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+}
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; flex-shrink: 0; }
+.logo-icon { width: 36px; height: 36px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: 15px; }
+.logo-text { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.logo-text span { color: var(--accent); }
+
+.nav-links { display: flex; align-items: center; list-style: none; height: 64px; }
+.nav-links > li { position: relative; height: 100%; display: flex; align-items: center; }
+.nav-links > li > a {
+  text-decoration: none; font-size: 14px; font-weight: 500; color: var(--text2);
+  padding: 0 14px; height: 100%; display: flex; align-items: center; gap: 4px;
+  border-bottom: 2px solid transparent; white-space: nowrap; transition: color 0.15s;
+}
+.nav-links > li > a:hover, .nav-links > li > a.nav-active { color: var(--accent); }
+.nav-links > li > a.nav-active { border-bottom-color: var(--accent); }
+.caret { font-size: 9px; opacity: 0.45; display: inline-block; transition: transform 0.2s; }
+.nav-links > li:hover > a .caret { transform: rotate(180deg); }
+
+/* dropdown */
+.dropdown {
+  position: absolute; top: 100%; left: 0;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.13);
+  min-width: 240px; padding: 8px;
+  opacity: 0; pointer-events: none;
+  transform: translateY(-8px); transition: opacity 0.18s, transform 0.18s;
+  z-index: 400;
+}
+.dropdown.wide { min-width: 520px; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.nav-links > li:hover .dropdown { opacity: 1; pointer-events: all; transform: translateY(0); }
+.dd-section { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); padding: 8px 12px 4px; grid-column: 1/-1; }
+.dd-div { border: none; border-top: 1px solid var(--border); margin: 6px 0; grid-column: 1/-1; }
+.dd-item { display: flex; align-items: flex-start; gap: 10px; padding: 9px 12px; border-radius: var(--radius); text-decoration: none; transition: background 0.12s; }
+.dd-item:hover { background: var(--surface2); }
+.dd-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+.dd-label { font-size: 13px; font-weight: 600; color: var(--text); }
+.dd-sub { font-size: 11px; color: var(--text3); margin-top: 2px; line-height: 1.4; }
+.dd-all { color: var(--accent); font-size: 13px; font-weight: 600; padding: 10px 12px; text-decoration: none; display: block; grid-column: 1/-1; }
+.dd-all:hover { background: var(--accent-bg); border-radius: var(--radius); }
+
+/* search */
+.nav-search-wrap { position: relative; }
+.search-bar {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface2); border: 1.5px solid var(--border);
+  border-radius: var(--radius); padding: 8px 12px; min-width: 220px;
+  transition: border-color 0.15s;
+}
+.search-bar:focus-within { border-color: var(--accent); }
+.search-bar input { border: none; background: transparent; font-family: 'Sora', sans-serif; font-size: 13px; color: var(--text); outline: none; width: 100%; }
+.search-bar input::placeholder { color: var(--text3); }
+.search-results {
+  display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow);
+  z-index: 500; overflow: hidden;
+}
+.search-results.show { display: block; }
+.sr-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; transition: background 0.12s; text-decoration: none; color: var(--text); }
+.sr-item:hover { background: var(--surface2); }
+.sr-icon { font-size: 16px; }
+.sr-name { font-size: 13px; font-weight: 600; }
+.sr-code { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.sr-empty { padding: 14px; text-align: center; font-size: 13px; color: var(--text3); }
+
+/* hamburger */
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 8px; border-radius: var(--radius); background: none; border: none; }
+.hamburger span { display: block; width: 22px; height: 2px; background: var(--text2); border-radius: 2px; transition: all 0.25s; }
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* mobile menu */
+.mobile-menu {
+  display: none; position: fixed; top: 64px; left: 0; right: 0;
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 16px; z-index: 250;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+  max-height: calc(100vh - 64px); overflow-y: auto;
+}
+.mobile-menu.open { display: block; }
+.mob-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); padding: 0 8px 6px; margin-top: 12px; }
+.mob-link { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: var(--radius); text-decoration: none; color: var(--text2); font-size: 14px; font-weight: 500; transition: background 0.12s; }
+.mob-link:hover { background: var(--surface2); color: var(--text); }
+.mob-divider { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
+
+.nav-actions { display: flex; gap: 8px; align-items: center; }
+.btn { padding: 8px 18px; border-radius: var(--radius); font-size: 14px; font-weight: 600; font-family: 'Sora', sans-serif; cursor: pointer; text-decoration: none; transition: all 0.15s; border: 1.5px solid transparent; display: inline-flex; align-items: center; gap: 6px; }
+.btn-ghost { background: transparent; color: var(--text2); border-color: var(--border2); }
+.btn-ghost:hover { background: var(--surface2); color: var(--text); }
+.btn-primary { background: var(--accent); color: white; border-color: var(--accent); }
+.btn-primary:hover { background: #cc3a08; }
+
+/* ── HERO ── */
+.hero { max-width: 1180px; margin: 0 auto; padding: 72px 2rem 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+.hero-badge { display: inline-flex; align-items: center; gap: 6px; background: var(--accent-bg); color: var(--accent); font-size: 12px; font-weight: 600; padding: 5px 12px; border-radius: 100px; margin-bottom: 20px; }
+.hero-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.hero h1 { font-size: 50px; font-weight: 700; line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 20px; }
+.hero h1 em { font-style: italic; color: var(--accent); font-family: 'Lora', serif; }
+.hero-desc { font-size: 16px; color: var(--text2); margin-bottom: 32px; line-height: 1.7; }
+.hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+.hero-cta .btn { padding: 12px 24px; font-size: 15px; }
+.hero-stats { display: flex; gap: 2rem; margin-top: 40px; padding-top: 32px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+.stat-num { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+.stat-label { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+/* hero exam card */
+.hero-visual { position: relative; }
+.exam-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow); }
+.exam-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.exam-badge { background: var(--blue-bg); color: var(--blue); font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 100px; font-family: 'DM Mono', monospace; }
+.timer { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--accent); font-weight: 500; }
+.q-num { font-size: 11px; color: var(--text3); margin-bottom: 8px; font-weight: 500; }
+.q-text { font-size: 15px; color: var(--text); margin-bottom: 20px; line-height: 1.6; }
+.options { display: flex; flex-direction: column; gap: 8px; }
+.option { padding: 11px 14px; border: 1.5px solid var(--border); border-radius: var(--radius); font-size: 13px; color: var(--text2); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 10px; }
+.option:hover:not(.correct):not(.wrong) { border-color: var(--accent); color: var(--text); }
+.option.correct { border-color: #22c55e; background: var(--green-bg); color: var(--green); }
+.option.wrong { border-color: #ef4444; background: #fef2f2; color: #991b1b; opacity: 0.7; }
+.opt-letter { width: 22px; height: 22px; border-radius: 5px; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; font-family: 'DM Mono', monospace; flex-shrink: 0; }
+.option.correct .opt-letter { background: #22c55e; color: white; }
+.prog-wrap { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.pbar-outer { flex: 1; height: 4px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+.pbar-inner { width: 23%; height: 100%; background: var(--accent); border-radius: 4px; }
+.prog-label { font-size: 12px; color: var(--text3); font-family: 'DM Mono', monospace; white-space: nowrap; }
+.floating { position: absolute; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; font-size: 12px; }
+.floating.tl { top: -18px; left: -20px; }
+.floating.br { bottom: -18px; right: -20px; }
+.fc-ic { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+
+/* ── PROVIDERS ── */
+.providers { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 18px 2rem; }
+.providers-inner { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+.prov-label { font-size: 11px; font-weight: 700; color: var(--text3); text-transform: uppercase; letter-spacing: 0.8px; white-space: nowrap; }
+.prov-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.pchip { display: flex; align-items: center; gap: 6px; padding: 5px 12px; background: var(--surface2); border-radius: 100px; font-size: 12px; font-weight: 600; color: var(--text2); border: 1px solid var(--border); cursor: pointer; transition: all 0.15s; text-decoration: none; }
+.pchip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
+.cdot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+
+/* ── MAIN ── */
+.main { max-width: 1180px; margin: 0 auto; padding: 56px 2rem; }
+.sec-head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px; }
+.sec-title { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; }
+.sec-sub { font-size: 13px; color: var(--text3); margin-top: 4px; }
+.view-all { font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
+.view-all:hover { text-decoration: underline; }
+
+/* ── COURSE CARDS ── */
+.courses-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 56px; }
+.course-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; transition: box-shadow 0.2s, transform 0.2s; cursor: pointer; text-decoration: none; display: block; color: inherit; }
+.course-card:hover { box-shadow: var(--shadow); transform: translateY(-3px); }
+.course-banner { height: 88px; display: flex; align-items: center; padding: 0 20px; gap: 14px; position: relative; overflow: hidden; }
+.course-banner::after { content: ''; position: absolute; right: -16px; top: -20px; width: 100px; height: 100px; border-radius: 50%; background: rgba(255,255,255,0.1); }
+.c-icon { font-size: 32px; position: relative; z-index: 1; }
+.c-provider { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: rgba(255,255,255,0.75); }
+.c-name { font-size: 14px; font-weight: 700; color: white; line-height: 1.3; }
+.course-body { padding: 14px 18px 18px; }
+.course-meta { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.mtag { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 5px; font-family: 'DM Mono', monospace; }
+.diff-hard { background: #fef2f2; color: #b91c1c; }
+.diff-med { background: var(--yellow-bg); color: var(--yellow); }
+.diff-easy { background: var(--green-bg); color: var(--green); }
+.course-desc { font-size: 12px; color: var(--text2); margin-bottom: 12px; line-height: 1.5; }
+.course-footer { display: flex; align-items: center; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border); }
+.stars { font-size: 12px; display: flex; align-items: center; gap: 3px; }
+.star-on { color: #F59E0B; }
+.enrolled-ct { font-size: 11px; color: var(--text3); }
+.course-price { font-size: 13px; font-weight: 700; color: var(--accent); }
+.badge-new { background: var(--accent); color: white; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.badge-hot { background: #fef3c7; color: #b45309; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+
+/* ── TABS ── */
+.tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 18px; gap: 0; overflow-x: auto; }
+.tab { padding: 10px 16px; font-size: 13px; font-weight: 600; color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; white-space: nowrap; }
+.tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tab:hover:not(.active) { color: var(--text2); }
+
+/* ── TWO COL ── */
+.two-col { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-bottom: 56px; }
+.tests-list { display: flex; flex-direction: column; gap: 10px; }
+.test-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 18px; display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; transition: all 0.15s; }
+.test-item:hover { border-color: var(--accent); background: var(--accent-bg); }
+.test-logo { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+.test-info { flex: 1; }
+.test-title { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.test-sub { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.test-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.qcount { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+/* ── SIDEBAR ── */
+.sidebar { display: flex; flex-direction: column; gap: 16px; }
+.sc { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; }
+.sc-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 7px; }
+.lb-item { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.lb-item:last-child { border-bottom: none; }
+.lb-rank { width: 20px; font-size: 12px; font-weight: 700; color: var(--text3); font-family: 'DM Mono', monospace; text-align: center; }
+.lb-rank.g { color: #D97706; } .lb-rank.s { color: #6B7280; } .lb-rank.b { color: #92400E; }
+.lb-av { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; flex-shrink: 0; }
+.lb-name { font-size: 12px; font-weight: 600; flex: 1; }
+.lb-score { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text2); }
+.pr { margin-bottom: 10px; }
+.pr-head { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; }
+.pr-label { color: var(--text2); font-weight: 500; }
+.pr-val { color: var(--text3); font-family: 'DM Mono', monospace; }
+.pbar { height: 5px; background: var(--surface2); border-radius: 5px; overflow: hidden; }
+.pbar-f { height: 100%; border-radius: 5px; }
+
+/* ── TESTIMONIALS ── */
+.testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 56px; }
+.testi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; }
+.stars-row { color: #F59E0B; font-size: 13px; margin-bottom: 10px; }
+.testi-text { font-size: 13px; color: var(--text2); line-height: 1.65; margin-bottom: 14px; font-family: 'Lora', serif; font-style: italic; }
+.testi-author { display: flex; align-items: center; gap: 10px; }
+.t-av { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+.t-name { font-size: 13px; font-weight: 600; }
+.t-cert { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+/* ── CTA ── */
+.cta-banner { background: var(--text); border-radius: var(--radius-lg); padding: 48px; display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-bottom: 56px; position: relative; overflow: hidden; }
+.cta-banner::before { content:''; position:absolute; right:-60px; top:-60px; width:250px; height:250px; border-radius:50%; background:rgba(232,68,10,0.12); }
+.cta-title { font-size: 30px; font-weight: 700; color: white; letter-spacing: -0.5px; margin-bottom: 8px; position:relative;z-index:1; }
+.cta-sub { font-size: 14px; color: rgba(255,255,255,0.55); max-width: 400px; position:relative;z-index:1; }
+.cta-actions { display: flex; gap: 10px; flex-shrink: 0; position:relative;z-index:1; }
+.btn-white { background: white; color: var(--text); border-color: white; padding: 12px 22px; }
+.btn-white:hover { background: rgba(255,255,255,0.92); }
+.btn-ol-white { background: transparent; color: white; border-color: rgba(255,255,255,0.3); padding: 12px 22px; }
+.btn-ol-white:hover { background: rgba(255,255,255,0.1); }
+
+/* ── FOOTER ── */
+footer { background: var(--surface); border-top: 1px solid var(--border); padding: 40px 2rem 24px; }
+.footer-inner { max-width: 1180px; margin: 0 auto; }
+.footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 3rem; margin-bottom: 36px; }
+.footer-brand p { font-size: 13px; color: var(--text3); margin-top: 12px; line-height: 1.6; max-width: 240px; }
+.footer-col h4 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text3); margin-bottom: 12px; }
+.footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+.footer-col a { font-size: 13px; color: var(--text2); text-decoration: none; transition: color 0.15s; }
+.footer-col a:hover { color: var(--accent); }
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; padding-top: 20px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text3); }
+
+/* ── RESPONSIVE ── */
+@media(max-width:1000px){
+  .nav-links,.nav-search-wrap{display:none!important;}
+  .hamburger{display:flex;}
+  .hero{grid-template-columns:1fr;padding:48px 1.5rem;}
+  .hero h1{font-size:36px;}
+  .courses-grid{grid-template-columns:1fr 1fr;}
+  .two-col{grid-template-columns:1fr;}
+  .testi-grid{grid-template-columns:1fr;}
+  .footer-top{grid-template-columns:1fr 1fr;}
+  .cta-banner{flex-direction:column;padding:32px;}
+  .floating{display:none;}
+}
+@media(max-width:600px){
+  .courses-grid{grid-template-columns:1fr;}
+  .footer-top{grid-template-columns:1fr;}
+  .hero-stats{gap:1rem;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <a href="#" class="logo">
+    <div class="logo-icon">ED</div>
+    <span class="logo-text">Exam<span>Dojo</span></span>
+  </a>
+
+  <ul class="nav-links" id="navLinks">
+
+    <li>
+      <a href="#practice" class="nav-active">Practice Tests <span class="caret">▼</span></a>
+      <div class="dropdown wide">
+        <div class="dd-section">Amazon Web Services</div>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#FFF3E0">☁️</div><div><div class="dd-label">Solutions Architect – Associate</div><div class="dd-sub">SAA-C03 · 65 questions</div></div></a>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#FFF3E0">⚙️</div><div><div class="dd-label">Developer Associate</div><div class="dd-sub">DVA-C02 · 65 questions</div></div></a>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#FFF3E0">🌩️</div><div><div class="dd-label">Cloud Practitioner</div><div class="dd-sub">CLF-C02 · 65 questions</div></div></a>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#FFF3E0">🏛️</div><div><div class="dd-label">Solutions Architect – Professional</div><div class="dd-sub">SAP-C02 · 75 questions</div></div></a>
+        <div class="dd-section">Microsoft Azure</div>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#E3F2FD">🔷</div><div><div class="dd-label">Azure Fundamentals</div><div class="dd-sub">AZ-900 · 60 questions</div></div></a>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#E3F2FD">🛠️</div><div><div class="dd-label">Azure Administrator</div><div class="dd-sub">AZ-104 · 60 questions</div></div></a>
+        <div class="dd-section">Google Cloud &amp; Others</div>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#E8F5E9">🌐</div><div><div class="dd-label">Professional Cloud Architect</div><div class="dd-sub">GCP PCA · 50 questions</div></div></a>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#E8EAF6">🏗️</div><div><div class="dd-label">Terraform Associate</div><div class="dd-sub">TA-003 · 57 questions</div></div></a>
+        <div class="dd-div"></div>
+        <a href="#" class="dd-all">View all 40+ practice exams →</a>
+      </div>
+    </li>
+
+    <li>
+      <a href="#courses">Courses <span class="caret">▼</span></a>
+      <div class="dropdown">
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#FFF0EB">📹</div><div><div class="dd-label">Video Courses</div><div class="dd-sub">Expert-led walkthroughs</div></div></a>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#DCFCE7">📖</div><div><div class="dd-label">Study Guides</div><div class="dd-sub">Comprehensive cheat sheets</div></div></a>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#EEF2FF">🃏</div><div><div class="dd-label">Flashcard Decks</div><div class="dd-sub">Spaced repetition system</div></div></a>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#FEF3C7">⚡</div><div><div class="dd-label">Quick Reviews</div><div class="dd-sub">Last-minute prep sheets</div></div></a>
+        <div class="dd-div"></div>
+        <a href="#" class="dd-all">Browse all courses →</a>
+      </div>
+    </li>
+
+    <li><a href="#flashcards">Flashcards</a></li>
+
+    <li>
+      <a href="#community">Community <span class="caret">▼</span></a>
+      <div class="dropdown">
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#F3E8FF">💬</div><div><div class="dd-label">Discussion Forum</div><div class="dd-sub">Ask questions &amp; share tips</div></div></a>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#DCFCE7">🏆</div><div><div class="dd-label">Leaderboards</div><div class="dd-sub">Weekly &amp; all-time rankings</div></div></a>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#FFF0EB">📣</div><div><div class="dd-label">Pass Reports</div><div class="dd-sub">Celebrate success stories</div></div></a>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#EEF2FF">🤝</div><div><div class="dd-label">Study Groups</div><div class="dd-sub">Find study partners</div></div></a>
+      </div>
+    </li>
+
+    <li>
+      <a href="#pricing">Pricing <span class="caret">▼</span></a>
+      <div class="dropdown">
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#F0FDF4">🆓</div><div><div class="dd-label">Free Plan</div><div class="dd-sub">100 questions per month</div></div></a>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#FFF0EB">🚀</div><div><div class="dd-label">Pro — $9/mo</div><div class="dd-sub">Unlimited practice + analytics</div></div></a>
+        <a href="#" class="dd-item"><div class="dd-icon" style="background:#EEF2FF">🏢</div><div><div class="dd-label">Teams</div><div class="dd-sub">Bulk seats + admin dashboard</div></div></a>
+      </div>
+    </li>
+
+  </ul>
+
+  <div class="nav-actions">
+    <div class="nav-search-wrap">
+      <div class="search-bar">
+        <span style="font-size:14px;opacity:0.4">🔍</span>
+        <input type="text" id="navSearch" placeholder="Search exams..." autocomplete="off">
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+    <a href="#" class="btn btn-ghost">Log in</a>
+    <a href="#" class="btn btn-primary">Start Free →</a>
+    <button class="hamburger" id="hamburger" onclick="toggleMobile()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <div class="mob-label">Practice Tests</div>
+  <a href="#" class="mob-link">☁️ AWS Certifications</a>
+  <a href="#" class="mob-link">🔷 Microsoft Azure</a>
+  <a href="#" class="mob-link">🌐 Google Cloud</a>
+  <a href="#" class="mob-link">🛡️ CompTIA</a>
+  <a href="#" class="mob-link">🐳 Kubernetes / CKA</a>
+  <a href="#" class="mob-link">🏗️ Terraform</a>
+  <hr class="mob-divider">
+  <div class="mob-label">Resources</div>
+  <a href="#" class="mob-link">📹 Video Courses</a>
+  <a href="#" class="mob-link">📖 Study Guides</a>
+  <a href="#" class="mob-link">🃏 Flashcards</a>
+  <a href="#" class="mob-link">💬 Community</a>
+  <hr class="mob-divider">
+  <div class="mob-label">Account</div>
+  <a href="#" class="mob-link">🔑 Log in</a>
+  <a href="#" class="mob-link" style="color:var(--accent);font-weight:700;">🚀 Start Free →</a>
+</div>
+
+<!-- ══ HERO ══ -->
+<section>
+  <div class="hero">
+    <div>
+      <div class="hero-badge">🎯 Trusted by 500,000+ professionals</div>
+      <h1>Pass your cert exam on the <em>first try</em></h1>
+      <p class="hero-desc">Practice tests, study guides, and flashcards for AWS, Azure, GCP, and 40+ IT certifications — built by certified experts who've been there.</p>
+      <div class="hero-cta">
+        <a href="#" class="btn btn-primary">Start Practicing Free →</a>
+        <a href="#" class="btn btn-ghost">Browse All Exams</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-num">2,400+</div><div class="stat-label">Practice questions</div></div>
+        <div class="stat"><div class="stat-num">95%</div><div class="stat-label">Pass rate</div></div>
+        <div class="stat"><div class="stat-num">500K+</div><div class="stat-label">Students passed</div></div>
+        <div class="stat"><div class="stat-num">40+</div><div class="stat-label">Certifications</div></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="floating tl">
+        <div class="fc-ic" style="background:#DCFCE7">✅</div>
+        <div><div style="font-size:12px;font-weight:700;color:#166534">Correct!</div><div style="font-size:11px;color:var(--text3)">+10 pts earned</div></div>
+      </div>
+      <div class="exam-card">
+        <div class="exam-card-header">
+          <span class="exam-badge">AWS SAA-C03</span>
+          <span class="timer" id="heroTimer">⏱ 01:14:22</span>
+        </div>
+        <div class="q-num">Question 15 of 65</div>
+        <div class="q-text">A company needs to store application logs for 30 days with the ability to query them using SQL. Which AWS service is the most cost-effective solution?</div>
+        <div class="options" id="heroOptions">
+          <div class="option"><div class="opt-letter">A</div>Amazon RDS with MySQL</div>
+          <div class="option correct"><div class="opt-letter">B</div>Amazon S3 + Amazon Athena</div>
+          <div class="option"><div class="opt-letter">C</div>Amazon DynamoDB</div>
+          <div class="option wrong"><div class="opt-letter">D</div>Amazon Redshift</div>
+        </div>
+        <div class="prog-wrap">
+          <div class="pbar-outer"><div class="pbar-inner"></div></div>
+          <span class="prog-label">15 / 65</span>
+        </div>
+      </div>
+      <div class="floating br">
+        <div class="fc-ic" style="background:#EEF2FF">🏆</div>
+        <div><div style="font-size:12px;font-weight:700;color:#1B4FD8">Score: 82%</div><div style="font-size:11px;color:var(--text3)">Top 15% this week</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PROVIDERS ══ -->
+<div class="providers">
+  <div class="providers-inner">
+    <span class="prov-label">Certifications</span>
+    <div class="prov-chips">
+      <a href="#" class="pchip"><div class="cdot" style="background:#FF9900"></div>AWS</a>
+      <a href="#" class="pchip"><div class="cdot" style="background:#0078D4"></div>Azure</a>
+      <a href="#" class="pchip"><div class="cdot" style="background:#4285F4"></div>Google Cloud</a>
+      <a href="#" class="pchip"><div class="cdot" style="background:#E6007A"></div>CompTIA</a>
+      <a href="#" class="pchip"><div class="cdot" style="background:#00BCEB"></div>Cisco</a>
+      <a href="#" class="pchip"><div class="cdot" style="background:#7B42BC"></div>HashiCorp</a>
+      <a href="#" class="pchip"><div class="cdot" style="background:#326CE5"></div>Kubernetes</a>
+      <a href="#" class="pchip"><div class="cdot" style="background:#EE0000"></div>Red Hat</a>
+      <a href="#" class="pchip" style="border-style:dashed">+ 32 more</a>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+
+  <!-- Practice Tests Section -->
+  <div id="practice" class="sec-head">
+    <div><div class="sec-title">Practice Tests</div><div class="sec-sub">Full-length exams with in-depth explanations</div></div>
+    <a href="#" class="view-all">View all exams →</a>
+  </div>
+
+  <div class="tabs" id="examTabs">
+    <div class="tab active" data-filter="all">All</div>
+    <div class="tab" data-filter="aws">AWS</div>
+    <div class="tab" data-filter="azure">Azure</div>
+    <div class="tab" data-filter="gcp">Google Cloud</div>
+    <div class="tab" data-filter="devops">DevOps</div>
+    <div class="tab" data-filter="security">Security</div>
+    <div class="tab" data-filter="network">Networking</div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <div class="tests-list" id="testsList">
+        <!-- injected by JS -->
+      </div>
+    </div>
+    <div class="sidebar">
+      <div class="sc">
+        <div class="sc-title">🏆 Weekly Leaderboard</div>
+        <div class="lb-item"><div class="lb-rank g">1</div><div class="lb-av" style="background:#FEF3C7;color:#D97706">AK</div><div class="lb-name">Alex K.</div><div class="lb-score">2,840 pts</div></div>
+        <div class="lb-item"><div class="lb-rank s">2</div><div class="lb-av" style="background:#EEF2FF;color:#1B4FD8">PM</div><div class="lb-name">Priya M.</div><div class="lb-score">2,670 pts</div></div>
+        <div class="lb-item"><div class="lb-rank b">3</div><div class="lb-av" style="background:#FEF2F2;color:#B91C1C">RC</div><div class="lb-name">Rafael C.</div><div class="lb-score">2,510 pts</div></div>
+        <div class="lb-item"><div class="lb-rank">4</div><div class="lb-av" style="background:#F0FDF4;color:#166534">SN</div><div class="lb-name">Sakura N.</div><div class="lb-score">2,340 pts</div></div>
+        <div class="lb-item"><div class="lb-rank">5</div><div class="lb-av" style="background:#F3E8FF;color:#5B21B6">JD</div><div class="lb-name">James D.</div><div class="lb-score">2,180 pts</div></div>
+      </div>
+      <div class="sc">
+        <div class="sc-title">📊 Your Topic Readiness</div>
+        <div class="pr"><div class="pr-head"><span class="pr-label">Compute &amp; EC2</span><span class="pr-val">88%</span></div><div class="pbar"><div class="pbar-f" style="width:88%;background:#22c55e"></div></div></div>
+        <div class="pr"><div class="pr-head"><span class="pr-label">Networking &amp; VPC</span><span class="pr-val">72%</span></div><div class="pbar"><div class="pbar-f" style="width:72%;background:#F59E0B"></div></div></div>
+        <div class="pr"><div class="pr-head"><span class="pr-label">Storage &amp; S3</span><span class="pr-val">91%</span></div><div class="pbar"><div class="pbar-f" style="width:91%;background:#22c55e"></div></div></div>
+        <div class="pr"><div class="pr-head"><span class="pr-label">Databases</span><span class="pr-val">54%</span></div><div class="pbar"><div class="pbar-f" style="width:54%;background:var(--accent)"></div></div></div>
+        <div class="pr"><div class="pr-head"><span class="pr-label">Security &amp; IAM</span><span class="pr-val">67%</span></div><div class="pbar"><div class="pbar-f" style="width:67%;background:#F59E0B"></div></div></div>
+        <a href="#" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:12px;font-size:13px;">Practice Weak Topics →</a>
+      </div>
+      <div class="sc" style="background:var(--accent-bg);border-color:#FECDBA">
+        <div class="sc-title" style="color:var(--accent)">💡 Exam Tip of the Day</div>
+        <p style="font-size:13px;color:#7C2D12;line-height:1.65;font-family:'Lora',serif;font-style:italic">"When a question asks for the 'most cost-effective' solution, S3 + Athena beats RDS for log analytics almost every time."</p>
+        <div style="margin-top:8px;font-size:11px;color:#9A3412;font-weight:600">— AWS SAA Exam Tips</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Courses Section -->
+  <div id="courses" class="sec-head">
+    <div><div class="sec-title">All Courses &amp; Study Materials</div><div class="sec-sub">Video courses, practice tests, and study guides</div></div>
+    <a href="#" class="view-all">Browse full catalog →</a>
+  </div>
+
+  <div class="courses-grid" id="coursesGrid">
+    <!-- injected by JS -->
+  </div>
+
+  <!-- Testimonials -->
+  <div class="sec-head">
+    <div><div class="sec-title">What our students say</div><div class="sec-sub">Real results from real people</div></div>
+  </div>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="stars-row">★★★★★</div>
+      <p class="testi-text">"Passed my AWS SAA on the first attempt after two weeks of ExamDojo practice. The explanations are incredibly detailed — I actually understood WHY, not just memorized answers."</p>
+      <div class="testi-author"><div class="t-av" style="background:#DCFCE7;color:#166534">MR</div><div><div class="t-name">Maria Reyes</div><div class="t-cert">AWS Solutions Architect ✓</div></div></div>
+    </div>
+    <div class="testi-card">
+      <div class="stars-row">★★★★★</div>
+      <p class="testi-text">"The topic readiness tracker is a game-changer. It told me exactly which areas I was weak in, so I didn't waste time. Passed AZ-104 with 890/1000."</p>
+      <div class="testi-author"><div class="t-av" style="background:#EEF2FF;color:#1B4FD8">DK</div><div><div class="t-name">David Kim</div><div class="t-cert">Azure Administrator ✓</div></div></div>
+    </div>
+    <div class="testi-card">
+      <div class="stars-row">★★★★★</div>
+      <p class="testi-text">"I had failed the CKA twice before finding ExamDojo. The practice environments and question explanations finally made things click. Third attempt: passed with 89%."</p>
+      <div class="testi-author"><div class="t-av" style="background:#F3E8FF;color:#5B21B6">AP</div><div><div class="t-name">Anika Patel</div><div class="t-cert">Kubernetes CKA ✓</div></div></div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-banner">
+    <div><div class="cta-title">Ready to get certified?</div><p class="cta-sub">Join 500,000+ IT professionals who chose ExamDojo to pass their exams. Start free — no credit card required.</p></div>
+    <div class="cta-actions">
+      <a href="#" class="btn btn-white">Start for Free →</a>
+      <a href="#" class="btn btn-ol-white">See Pricing</a>
+    </div>
+  </div>
+
+</main>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="#" class="logo"><div class="logo-icon">ED</div><span class="logo-text">Exam<span>Dojo</span></span></a>
+        <p>Your go-to platform for cloud and IT certification practice. Trusted by 500,000+ professionals worldwide.</p>
+      </div>
+      <div class="footer-col"><h4>Exams</h4><ul>
+        <li><a href="#">AWS Certifications</a></li>
+        <li><a href="#">Azure Certifications</a></li>
+        <li><a href="#">Google Cloud</a></li>
+        <li><a href="#">CompTIA</a></li>
+        <li><a href="#">Cisco CCNA</a></li>
+        <li><a href="#">Kubernetes</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Resources</h4><ul>
+        <li><a href="#">Study Guides</a></li>
+        <li><a href="#">Flashcards</a></li>
+        <li><a href="#">Video Courses</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Community Forum</a></li>
+      </ul></div>
+      <div class="footer-col"><h4>Company</h4><ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Pricing</a></li>
+        <li><a href="#">For Teams</a></li>
+        <li><a href="#">Affiliates</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul></div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 ExamDojo. All rights reserved.</span>
+      <div style="display:flex;gap:1.5rem">
+        <a href="#" style="color:var(--text3);text-decoration:none">Privacy</a>
+        <a href="#" style="color:var(--text3);text-decoration:none">Terms</a>
+        <a href="#" style="color:var(--text3);text-decoration:none">Cookies</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── DATA ──
+const EXAMS = [
+  {id:'aws-saa',title:'AWS SAA-C03 Practice Exam #5',sub:'65 questions · Full length · 130 min',icon:'☁️',bg:'#FFF3E0',diff:'hard',filter:'aws',qs:65},
+  {id:'aws-dva',title:'AWS Developer Associate DVA-C02',sub:'65 questions · Full length · 130 min',icon:'⚙️',bg:'#FFF3E0',diff:'medium',filter:'aws',qs:65},
+  {id:'aws-clf',title:'AWS Cloud Practitioner CLF-C02',sub:'65 questions · Full length · 90 min',icon:'🌩️',bg:'#FFF3E0',diff:'easy',filter:'aws',qs:65},
+  {id:'aws-sap',title:'AWS Solutions Architect Professional',sub:'75 questions · Full length · 180 min',icon:'🏛️',bg:'#FFF3E0',diff:'hard',filter:'aws',qs:75},
+  {id:'aws-soa',title:'AWS SysOps Administrator SOA-C02',sub:'65 questions · Full length · 130 min',icon:'🔧',bg:'#FFF3E0',diff:'hard',filter:'aws',qs:65},
+  {id:'az900',title:'AZ-900 Azure Fundamentals',sub:'60 questions · Full length · 85 min',icon:'🔷',bg:'#E3F2FD',diff:'easy',filter:'azure',qs:60},
+  {id:'az104',title:'AZ-104 Azure Administrator',sub:'60 questions · Full length · 120 min',icon:'🛠️',bg:'#E3F2FD',diff:'hard',filter:'azure',qs:60},
+  {id:'az204',title:'AZ-204 Azure Developer Associate',sub:'60 questions · Full length · 120 min',icon:'💻',bg:'#E3F2FD',diff:'medium',filter:'azure',qs:60},
+  {id:'gcp-ace',title:'GCP Associate Cloud Engineer',sub:'50 questions · Full length · 120 min',icon:'🌐',bg:'#E8F5E9',diff:'medium',filter:'gcp',qs:50},
+  {id:'gcp-pca',title:'GCP Professional Cloud Architect',sub:'50 questions · Full length · 120 min',icon:'🏗️',bg:'#E8F5E9',diff:'hard',filter:'gcp',qs:50},
+  {id:'tf',title:'HashiCorp Terraform Associate TA-003',sub:'57 questions · Full length · 60 min',icon:'🟣',bg:'#EDE9FE',diff:'medium',filter:'devops',qs:57},
+  {id:'cka',title:'Certified Kubernetes Administrator',sub:'17 tasks · Performance-based · 120 min',icon:'🐳',bg:'#E1F5FE',diff:'hard',filter:'devops',qs:17},
+  {id:'ckad',title:'CKAD – App Developer',sub:'19 tasks · Performance-based · 120 min',icon:'🐋',bg:'#E1F5FE',diff:'medium',filter:'devops',qs:19},
+  {id:'sec+',title:'CompTIA Security+ SY0-701',sub:'90 questions · Full length · 90 min',icon:'🛡️',bg:'#F3E5F5',diff:'medium',filter:'security',qs:90},
+  {id:'net+',title:'CompTIA Network+ N10-009',sub:'90 questions · Full length · 90 min',icon:'🌐',bg:'#E0F2F1',diff:'medium',filter:'network',qs:90},
+  {id:'ccna',title:'Cisco CCNA 200-301',sub:'120 questions · Full length · 120 min',icon:'📡',bg:'#E0F7FA',diff:'hard',filter:'network',qs:120},
+];
+
+const COURSES = [
+  {title:'AWS Solutions Architect Associate',provider:'Amazon Web Services',code:'SAA-C03',icon:'☁️',banner:'linear-gradient(135deg,#232F3E,#FF9900)',diff:'hard',tests:6,rating:4.9,enrolled:'128,450',price:'Free',badge:'hot'},
+  {title:'AWS Cloud Practitioner',provider:'Amazon Web Services',code:'CLF-C02',icon:'🌩️',banner:'linear-gradient(135deg,#1B2B3B,#FF9900)',diff:'easy',tests:4,rating:4.8,enrolled:'210,200',price:'Free',badge:''},
+  {title:'AZ-900 Azure Fundamentals',provider:'Microsoft Azure',code:'AZ-900',icon:'🔷',banner:'linear-gradient(135deg,#0062AD,#00BCF2)',diff:'easy',tests:4,rating:4.8,enrolled:'95,210',price:'Free',badge:''},
+  {title:'AZ-104 Azure Administrator',provider:'Microsoft Azure',code:'AZ-104',icon:'🛠️',banner:'linear-gradient(135deg,#004578,#0078D4)',diff:'hard',tests:5,rating:4.7,enrolled:'61,340',price:'Pro',badge:''},
+  {title:'AWS Developer Associate',provider:'Amazon Web Services',code:'DVA-C02',icon:'⚙️',banner:'linear-gradient(135deg,#1A1A2E,#E94560)',diff:'medium',tests:5,rating:4.8,enrolled:'78,340',price:'Pro',badge:'new'},
+  {title:'Professional Cloud Architect',provider:'Google Cloud',code:'GCP PCA',icon:'🌐',banner:'linear-gradient(135deg,#1A73E8,#34A853)',diff:'hard',tests:5,rating:4.7,enrolled:'61,890',price:'Pro',badge:''},
+  {title:'Terraform Associate',provider:'HashiCorp',code:'TA-003',icon:'🟣',banner:'linear-gradient(135deg,#4040B2,#7B42BC)',diff:'medium',tests:3,rating:4.6,enrolled:'44,120',price:'Pro',badge:'new'},
+  {title:'CKA – Kubernetes Admin',provider:'CNCF / Linux Foundation',code:'CKA',icon:'🐳',banner:'linear-gradient(135deg,#003159,#326CE5)',diff:'hard',tests:4,rating:4.9,enrolled:'52,600',price:'Pro',badge:'hot'},
+  {title:'CompTIA Security+',provider:'CompTIA',code:'SY0-701',icon:'🛡️',banner:'linear-gradient(135deg,#3C0066,#C62E83)',diff:'medium',tests:6,rating:4.7,enrolled:'88,000',price:'Free',badge:''},
+  {title:'CompTIA Network+',provider:'CompTIA',code:'N10-009',icon:'🌐',banner:'linear-gradient(135deg,#004080,#0096D6)',diff:'medium',tests:4,rating:4.6,enrolled:'54,300',price:'Free',badge:''},
+  {title:'Cisco CCNA 200-301',provider:'Cisco',code:'CCNA',icon:'📡',banner:'linear-gradient(135deg,#003865,#00BCEB)',diff:'hard',tests:6,rating:4.8,enrolled:'73,800',price:'Pro',badge:'hot'},
+  {title:'AWS SysOps Administrator',provider:'Amazon Web Services',code:'SOA-C02',icon:'🔧',banner:'linear-gradient(135deg,#232F3E,#FF6600)',diff:'hard',tests:5,rating:4.7,enrolled:'38,900',price:'Pro',badge:''},
+];
+
+const diffLabel = {hard:'Hard',medium:'Medium',easy:'Easy'};
+const diffClass = {hard:'diff-hard',medium:'diff-med',easy:'diff-easy'};
+
+// ── RENDER EXAMS ──
+function renderTests(filter) {
+  const list = document.getElementById('testsList');
+  const filtered = filter === 'all' ? EXAMS : EXAMS.filter(e => e.filter === filter);
+  list.innerHTML = filtered.map(e => `
+    <a href="#" class="test-item">
+      <div class="test-logo" style="background:${e.bg}">${e.icon}</div>
+      <div class="test-info">
+        <div class="test-title">${e.title}</div>
+        <div class="test-sub">${e.sub}</div>
+      </div>
+      <div class="test-meta">
+        <span class="mtag ${diffClass[e.diff]}">${diffLabel[e.diff]}</span>
+        <span class="qcount">${e.qs} Qs</span>
+      </div>
+    </a>`).join('');
+}
+renderTests('all');
+
+document.getElementById('examTabs').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  document.querySelectorAll('#examTabs .tab').forEach(t => t.classList.remove('active'));
+  tab.classList.add('active');
+  renderTests(tab.dataset.filter);
+});
+
+// ── RENDER COURSES ──
+function renderCourses() {
+  const grid = document.getElementById('coursesGrid');
+  grid.innerHTML = COURSES.map(c => `
+    <a href="#" class="course-card">
+      <div class="course-banner" style="background:${c.banner}">
+        <div class="c-icon">${c.icon}</div>
+        <div>
+          <div class="c-provider">${c.provider}</div>
+          <div class="c-name">${c.title}</div>
+        </div>
+      </div>
+      <div class="course-body">
+        <div class="course-meta">
+          <span class="mtag" style="background:var(--blue-bg);color:var(--blue)">${c.code}</span>
+          <span class="mtag" style="background:var(--surface2);color:var(--text2)">${c.tests} Tests</span>
+          <span class="mtag ${diffClass[c.diff]}">${diffLabel[c.diff]}</span>
+          ${c.badge==='new'?'<span class="badge-new">New</span>':c.badge==='hot'?'<span class="badge-hot">🔥 Hot</span>':''}
+        </div>
+        <div class="course-footer">
+          <div class="stars"><span class="star-on">★</span> ${c.rating} <span style="color:var(--text3);font-size:11px">(${c.enrolled})</span></div>
+          <div class="course-price">${c.price === 'Free' ? '<span style="color:var(--green);font-weight:700">Free</span>' : '<span style="color:var(--accent)">Pro</span>'}</div>
+        </div>
+      </div>
+    </a>`).join('');
+}
+renderCourses();
+
+// ── SEARCH ──
+const searchData = [
+  {name:'AWS Solutions Architect Associate',code:'SAA-C03',icon:'☁️'},
+  {name:'AWS Developer Associate',code:'DVA-C02',icon:'⚙️'},
+  {name:'AWS Cloud Practitioner',code:'CLF-C02',icon:'🌩️'},
+  {name:'AWS SysOps Administrator',code:'SOA-C02',icon:'🔧'},
+  {name:'Azure Fundamentals',code:'AZ-900',icon:'🔷'},
+  {name:'Azure Administrator',code:'AZ-104',icon:'🛠️'},
+  {name:'Azure Developer Associate',code:'AZ-204',icon:'💻'},
+  {name:'GCP Associate Cloud Engineer',code:'ACE',icon:'🌐'},
+  {name:'GCP Professional Cloud Architect',code:'PCA',icon:'🏗️'},
+  {name:'Terraform Associate',code:'TA-003',icon:'🟣'},
+  {name:'Kubernetes Administrator',code:'CKA',icon:'🐳'},
+  {name:'CompTIA Security+',code:'SY0-701',icon:'🛡️'},
+  {name:'CompTIA Network+',code:'N10-009',icon:'🌐'},
+  {name:'Cisco CCNA',code:'200-301',icon:'📡'},
+];
+
+const navSearch = document.getElementById('navSearch');
+const searchResults = document.getElementById('searchResults');
+
+navSearch.addEventListener('input', function() {
+  const q = this.value.trim().toLowerCase();
+  if (!q) { searchResults.classList.remove('show'); return; }
+  const hits = searchData.filter(d => d.name.toLowerCase().includes(q) || d.code.toLowerCase().includes(q));
+  if (hits.length === 0) {
+    searchResults.innerHTML = '<div class="sr-empty">No results found</div>';
+  } else {
+    searchResults.innerHTML = hits.slice(0,6).map(h => `
+      <a href="#" class="sr-item">
+        <span class="sr-icon">${h.icon}</span>
+        <div><div class="sr-name">${h.name}</div><div class="sr-code">${h.code}</div></div>
+      </a>`).join('');
+  }
+  searchResults.classList.add('show');
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.nav-search-wrap')) searchResults.classList.remove('show');
+});
+
+// ── HAMBURGER ──
+function toggleMobile() {
+  const hb = document.getElementById('hamburger');
+  const mm = document.getElementById('mobileMenu');
+  hb.classList.toggle('open');
+  mm.classList.toggle('open');
+}
+
+// ── NAV ACTIVE on scroll ──
+const sections = ['practice','courses'];
+window.addEventListener('scroll', () => {
+  const y = window.scrollY + 80;
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const link = document.querySelector(`.nav-links a[href="#${id}"]`);
+    if (!link) return;
+    if (el.offsetTop <= y && el.offsetTop + el.offsetHeight > y) {
+      document.querySelectorAll('.nav-links > li > a').forEach(a => a.classList.remove('nav-active'));
+      link.classList.add('nav-active');
+    }
+  });
+});
+
+// ── TIMER ──
+let secs = 4462;
+setInterval(() => {
+  const h = Math.floor(secs/3600), m = Math.floor((secs%3600)/60), s = secs%60;
+  document.getElementById('heroTimer').textContent =
+    `⏱ ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  if (secs > 0) secs--;
+}, 1000);
+
+// ── HERO OPTIONS click ──
+document.getElementById('heroOptions').addEventListener('click', e => {
+  const opt = e.target.closest('.option');
+  if (!opt || opt.classList.contains('correct')) return;
+  if (!opt.classList.contains('wrong')) {
+    opt.classList.add('wrong');
+  }
+});
+</script>
+</body>
+</html>
